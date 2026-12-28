@@ -53,23 +53,17 @@ def clean_database():
     """
 
     admin_engine = PG.construct_engine_from_params(dbname='postgres')
-    local_conn = admin_engine.connect()
-
-    # This bumps us out of a transaction because a DROP/CREATE command can't run in a transaction
-    local_conn.execute(text('COMMIT'))
-
-    local_conn.execute(
-        text(f"""
-        SELECT pg_terminate_backend(pg_stat_activity.pid)
-        FROM pg_stat_activity
-        WHERE datname = '{DBNAME}'
-        AND pid <> pg_backend_pid();
-    """),
-    )
-    local_conn.execute(text(f'DROP DATABASE IF EXISTS "{DBNAME}";'))
-
-    local_conn.execute(text('COMMIT'))
-    local_conn.execute(text(f'CREATE DATABASE "{DBNAME}";'))
+    with admin_engine.connect().execution_options(isolation_level='AUTOCOMMIT') as local_conn:
+        local_conn.execute(
+            text(f"""
+            SELECT pg_terminate_backend(pg_stat_activity.pid)
+            FROM pg_stat_activity
+            WHERE datname = '{DBNAME}'
+            AND pid <> pg_backend_pid();
+            """),
+        )
+        local_conn.execute(text(f'DROP DATABASE IF EXISTS "{DBNAME}";'))
+        local_conn.execute(text(f'CREATE DATABASE "{DBNAME}";'))
 
 
 @pytest.fixture(scope='function')

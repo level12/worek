@@ -8,7 +8,6 @@ import re
 import shutil
 import subprocess
 
-import psycopg2
 import sqlalchemy as sa
 from sqlalchemy import text
 
@@ -101,7 +100,7 @@ class Postgres:
             with self.engine.connect() as conn:
                 conn.execute(text('SELECT 1'))
             return True
-        except psycopg2.Error:
+        except sa.exc.DBAPIError:
             return False
 
     @classmethod
@@ -127,6 +126,7 @@ class Postgres:
 
         return sa.create_engine(
             f'postgresql://{user}:{password}@{host}:{port}/{dbname}',
+            poolclass=sa.pool.NullPool,
         )
 
     @classmethod

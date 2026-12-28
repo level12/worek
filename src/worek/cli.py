@@ -43,7 +43,7 @@ def backup(host, port, user, dbname, engine, schema, output_file, version):
             version=version,
         )
     except core.WorekOperationException as e:
-        click.echo(str(e), err=True)
+        raise click.ClickException(str(e)) from e
 
 
 @cli.command(help='Restore a database backup')

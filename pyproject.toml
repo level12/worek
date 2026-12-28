@@ -21,9 +21,9 @@ classifiers = [
     'License :: OSI Approved :: BSD License',
 ]
 dependencies = [
-    'sqlalchemy',
+    'sqlalchemy>=2.1',
     'click',
-    'psycopg2-binary',
+    'psycopg>=3',
 ]
 
 [project.urls]
